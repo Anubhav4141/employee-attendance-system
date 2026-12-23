@@ -1,0 +1,10 @@
+<?php
+require_once __DIR__.'/../includes/auth.php'; require_role('manager');$pageTitle='Team Leave Requests';$manager=current_employee_id();
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!verify_csrf()){flash('error','Invalid request.');redirect('/manager/leaves.php');}
+ $id=(int)$_POST['id'];$status=$_POST['status'];$s=$pdo->prepare("UPDATE leave_requests SET status=?,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='Pending' AND employee_id IN (SELECT id FROM employees WHERE manager_id=?)");$s->execute([$status,current_user_id(),$id,$manager]);flash($s->rowCount()?'success':'warning',$s->rowCount()?'Leave request updated.':'Request unavailable or already reviewed.');redirect('/manager/leaves.php');
+}
+$s=$pdo->prepare("SELECT lr.*,e.employee_code,e.full_name FROM leave_requests lr JOIN employees e ON e.id=lr.employee_id WHERE e.manager_id=? ORDER BY lr.created_at DESC");$s->execute([$manager]);$rows=$s->fetchAll();require __DIR__.'/../includes/header.php';?>
+<div class="page-head"><div><h1>Team Leave Requests</h1><p>Approve or reject requests from your direct reports.</p></div></div>
+<div class="card"><div class="table-wrap"><table class="table"><tr><th>Employee</th><th>Period</th><th>Reason</th><th>Status</th><th>Action</th></tr><?php foreach($rows as $r):?><tr><td><?=e($r['employee_code'].' · '.$r['full_name'])?></td><td><?=e($r['start_date'])?> → <?=e($r['end_date'])?></td><td><?=e($r['reason'])?></td><td><span class="badge"><?=$r['status']?></span></td><td><?php if($r['status']==='Pending'):?><form method="post" class="actions"><input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><input type="hidden" name="id" value="<?=$r['id']?>"><button class="btn btn-sm btn-success" name="status" value="Approved">Approve</button><button class="btn btn-sm btn-danger" name="status" value="Rejected">Reject</button></form><?php else:?>—<?php endif;?></td></tr><?php endforeach;?></table></div></div>
+<?php require __DIR__.'/../includes/footer.php';?>

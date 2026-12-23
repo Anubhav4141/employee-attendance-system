@@ -1,0 +1,10 @@
+<?php
+require_once __DIR__.'/../includes/auth.php'; require_role('employee');$pageTitle='My Performance';$emp=current_employee_id();
+$s=$pdo->prepare("SELECT pr.*,u.username evaluator FROM performance_reviews pr LEFT JOIN users u ON u.id=pr.evaluator_id WHERE pr.employee_id=? ORDER BY pr.review_date DESC,pr.id DESC");$s->execute([$emp]);$reviews=$s->fetchAll();
+$item=$pdo->prepare("SELECT pri.rating,pri.comment,pc.name,pc.description FROM performance_review_items pri JOIN performance_criteria pc ON pc.id=pri.criterion_id WHERE pri.review_id=? ORDER BY pc.id");
+require __DIR__.'/../includes/header.php';?>
+<div class="page-head"><div><h1>My Performance</h1><p>Review your completed performance evaluations.</p></div></div>
+<?php foreach($reviews as $r):$item->execute([$r['id']]);$items=$item->fetchAll();?>
+<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:10px"><div><h2 class="card-title" style="margin-bottom:4px"><?=e($r['evaluation_period'])?></h2><span class="muted">Reviewed <?=e($r['review_date'])?> · <?=e($r['evaluator']??'-')?></span></div><div style="text-align:right"><div class="rating-stars" style="font-size:24px"><?=number_format($r['overall_score'],2)?> / 5</div><span class="badge badge-success"><?=e($r['status'])?></span></div></div><div class="grid grid-2" style="margin-top:18px"><?php foreach($items as $i):?><div class="review-item"><strong><?=e($i['name'])?></strong><div class="rating-stars" style="margin:5px 0"><?=str_repeat('★',(int)$i['rating'])?><span class="muted"><?=str_repeat('☆',5-(int)$i['rating'])?></span> · <?= (int)$i['rating']?>/5</div><?php if($i['comment']):?><p><?=nl2br(e($i['comment']))?></p><?php endif;?></div><?php endforeach;?></div><?php if($r['comments']):?><div class="alert" style="margin-top:15px;background:#f8fafc;border-color:#e5e7eb;color:#475467"><strong>Overall comments:</strong> <?=nl2br(e($r['comments']))?></div><?php endif;?></div>
+<?php endforeach;?><?php if(!$reviews):?><div class="card empty">No performance reviews are available yet.</div><?php endif;?>
+<?php require __DIR__.'/../includes/footer.php';?>

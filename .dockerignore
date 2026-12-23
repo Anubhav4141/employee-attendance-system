@@ -1,0 +1,7 @@
+.git/
+database/*.sqlite
+database/*.sqlite-journal
+database/*.sqlite-wal
+*.log
+*.md
+.DS_Store

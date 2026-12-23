@@ -1,0 +1,4 @@
+PeoplePulse Complete Build
+Version: 1.0
+Stack: PHP 8.5+ / SQLite / HTML / CSS / JavaScript
+Built as a consolidated replacement of the uploaded project.

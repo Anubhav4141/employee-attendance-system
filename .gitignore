@@ -1,0 +1,10 @@
+# Local SQLite database (auto-created & seeded on startup)
+database/*.sqlite
+database/*.sqlite-journal
+database/*.sqlite-wal
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+*.zip
